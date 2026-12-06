@@ -20,15 +20,6 @@
 
 실행 (k 폴더에서): python 건수기준_재분석/code/s10_12_feeder_final.py
 """
-
-# UROP 통합: 실행 위치에 독립적인 경로 설정 (계산 방식은 원본 유지)
-import sys as _fb_sys
-from pathlib import Path as _FBPath
-_fb_dir = _FBPath(__file__).resolve().parent
-if str(_fb_dir) not in _fb_sys.path:
-    _fb_sys.path.insert(0, str(_fb_dir))
-from feeder_paths import transfer_path as _fb_path, station_path as _fb_station_path, korean_font as _fb_font
-
 from pathlib import Path
 
 import numpy as np
@@ -37,17 +28,17 @@ import statsmodels.api as sm
 from scipy import stats
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-TAB = Path(_fb_path('건수기준_재분석/10_가설검증/tables'))
+TAB = Path("건수기준_재분석/10_가설검증/tables")
 STATIONS = ["운정중앙", "킨텍스", "대곡"]
 d = pd.read_csv(TAB / "H11a_격자별_공급구조_GTX역행.csv", encoding="utf-8-sig").set_index("셀 ID")
 h6 = pd.read_csv(TAB / "H6a_격자별_연계버스_전후.csv", encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
-info = pd.read_csv(_fb_path('건수기준_재분석/tables/S1_126격자_건수기준_기초표.csv'), encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
+info = pd.read_csv("건수기준_재분석/tables/S1_126격자_건수기준_기초표.csv", encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
 assert len(d) == 126
 d["마을·시내버스 승차 있음"] = (h6["연계버스 승차 2024"] + h6["연계버스 승차 2025"]) > 0
 d["공급구조 유지(운정 전부)"] = (d.권역 == "운정중앙") | d["마을·시내버스 공급구조 유지"]
 pop = pd.read_csv(TAB / "H14_격자별_20~50대인구_2025.csv", encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
 d["20~50대 인구 2025(명)"] = pop["20~50대 인구 2025(명)"]
-osm = pd.read_csv(_fb_path('건수기준_재분석/05_변수확장/tables/S5_후보변수_126격자.csv'), encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
+osm = pd.read_csv("건수기준_재분석/05_변수확장/tables/S5_후보변수_126격자.csv", encoding="utf-8-sig").set_index("셀 ID").reindex(d.index)
 d["1km 안 기존 철도역 수"] = osm["n_rail_1km"]  # 0·1·2개뿐이라 log 없이 그대로
 d["운정 더미"] = (d.권역 == "운정중앙").astype(int)
 
